@@ -14,7 +14,22 @@ module baud_gen #(
     input  wire clk, rst,
     output reg  tick            // 1-clock pulse at 16 x BAUD
 );
+    localparam integer DIV  = CLK_FREQ / (BAUD * 16);
+    localparam integer LAST = DIV - 1;
+    localparam integer W    = (DIV > 1) ? $clog2(DIV) : 1;
 
-    // TODO: body
+    reg [W-1:0] cnt;
 
+    always @(posedge clk) begin
+        if (rst) begin
+            cnt  <= {W{1'b0}};
+            tick <= 1'b0;
+        end else if (cnt == LAST[W-1:0]) begin
+            cnt  <= {W{1'b0}};
+            tick <= 1'b1;
+        end else begin
+            cnt  <= cnt + 1'b1;
+            tick <= 1'b0;
+        end
+    end
 endmodule
