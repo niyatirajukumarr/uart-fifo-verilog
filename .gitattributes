@@ -1,0 +1,4 @@
+# Store text with LF in the repo; shell scripts must stay LF on every OS.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary

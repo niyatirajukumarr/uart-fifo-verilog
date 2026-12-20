@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Pre-commit checks (see RULES.md). Enable once per clone:
+#   git config core.hooksPath .githooks
+# 1. Lint rtl/ : verilator --lint-only -Wall (falls back to iverilog -Wall if
+#    verilator is not installed). Any warning blocks the commit.
+# 2. Secrets scan of staged changes with gitleaks (skipped with a notice if
+#    gitleaks is not installed).
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+echo "[pre-commit] lint rtl/"
+if command -v verilator >/dev/null 2>&1; then
+    if ! verilator --lint-only -Wall -Irtl --top-module uart_top rtl/*.v; then
+        echo "[pre-commit] verilator lint failed - commit blocked"; exit 1
+    fi
+else
+    echo "[pre-commit] verilator not found, using iverilog -Wall"
+    out=$(iverilog -g2005 -Wall -tnull rtl/*.v 2>&1)
+    if [ -n "$out" ]; then
+        echo "$out"; echo "[pre-commit] iverilog lint warnings - commit blocked"; exit 1
+    fi
+fi
+
+echo "[pre-commit] secrets scan"
+if command -v gitleaks >/dev/null 2>&1; then
+    if ! gitleaks protect --staged --redact; then
+        echo "[pre-commit] gitleaks found something - commit blocked"; exit 1
+    fi
+else
+    echo "[pre-commit] gitleaks not installed - secrets scan skipped"
+fi
+exit 0

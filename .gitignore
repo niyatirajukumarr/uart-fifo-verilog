@@ -1,0 +1,20 @@
+# Vivado output
+.Xil/
+*.jou
+*.log
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.wdb
+*.str
+*.pb
+xsim.dir/
+webtalk*
+
+# Icarus / GTKWave output
+build/
+*.vvp
+*.vcd
+*.fst
