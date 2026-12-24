@@ -1,0 +1,17 @@
+name: simulation
+
+on: [push, pull_request]
+
+jobs:
+  icarus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Lint
+        run: make lint
+      - name: Run testbenches
+        run: |
+          make all | tee sim.txt
+          ! grep -q "FAIL" sim.txt

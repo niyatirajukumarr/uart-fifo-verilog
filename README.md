@@ -85,18 +85,18 @@ vivado -mode batch -source sim/run_synth.tcl                      # LUT / FF cou
 
 Every testbench checks itself and prints PASS or FAIL with an error count.
 
-| Test | Testbench | Stimulus | Icarus 12 | Vivado xsim |
+| Test | Testbench | Stimulus | Icarus 12 | Vivado 2026.2 xsim |
 |---|---|---|---|---|
-| FIFO fill and full | tb_sync_fifo | Write 16, then a 17th | PASS | _todo_ |
-| FIFO drain and order | tb_sync_fifo | Read all 16 | PASS | _todo_ |
-| FIFO read and write together | tb_sync_fifo | 20 cycles of rd+wr while half full | PASS | _todo_ |
-| FIFO reset | tb_sync_fifo | `rst` while half full | PASS | _todo_ |
-| TX frame | tb_uart_tx | 0xA5 and 0x4B, sampled at bit centres; `tx_busy` = 10 bit times | PASS | _todo_ |
-| Loopback | tb_uart_top | 0x00, 0xFF, 0x55, 0xAA, 0x01, 0x80 + 10 random | PASS | _todo_ |
-| Back-to-back burst | tb_uart_top | 16 bytes in 16 clocks | PASS | _todo_ |
-| Framing error | tb_uart_top | Stop bit = 0, then a good frame | PASS | _todo_ |
-| False start | tb_uart_top | `uart_rxd` low for 1/4 bit | PASS | _todo_ |
-| RX overflow | tb_uart_top | 17 bytes, no reads | PASS | _todo_ |
+| FIFO fill and full | tb_sync_fifo | Write 16, then a 17th | PASS | PASS |
+| FIFO drain and order | tb_sync_fifo | Read all 16 | PASS | PASS |
+| FIFO read and write together | tb_sync_fifo | 20 cycles of rd+wr while half full | PASS | PASS |
+| FIFO reset | tb_sync_fifo | `rst` while half full | PASS | PASS |
+| TX frame | tb_uart_tx | 0xA5 and 0x4B, sampled at bit centres; `tx_busy` = 10 bit times | PASS | PASS |
+| Loopback | tb_uart_top | 0x00, 0xFF, 0x55, 0xAA, 0x01, 0x80 + 10 random | PASS | PASS |
+| Back-to-back burst | tb_uart_top | 16 bytes in 16 clocks | PASS | PASS |
+| Framing error | tb_uart_top | Stop bit = 0, then a good frame | PASS | PASS |
+| False start | tb_uart_top | `uart_rxd` low for 1/4 bit | PASS | PASS |
+| RX overflow | tb_uart_top | 17 bytes, no reads | PASS | PASS |
 
 The tests that drive `uart_rxd` directly use the true 115200 bit time (8680.6 ns).
 The design's own bit time is 8640 ns, so these tests also show that the receiver

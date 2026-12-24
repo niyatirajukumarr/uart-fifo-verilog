@@ -31,7 +31,54 @@ module uart_top #(
     output wire       uart_txd,
     input  wire       uart_rxd
 );
+    // ---------------- baud tick (shared by TX and RX)
+    wire tick;
+    baud_gen #(.CLK_FREQ(CLK_FREQ), .BAUD(BAUD)) u_baud (
+        .clk(clk), .rst(rst), .tick(tick)
+    );
 
-    // TODO: body
+    // ---------------- transmit path
+    wire [7:0] tx_fifo_data;
+    wire       tx_empty;
+    wire       tx_busy;
+    wire       tx_start = ~tx_empty & ~tx_busy;
 
+    sync_fifo #(.WIDTH(8), .DEPTH(16)) u_tx_fifo (
+        .clk(clk), .rst(rst),
+        .wr_en(tx_wr_en), .rd_en(tx_start),
+        .wr_data(tx_wr_data), .rd_data(tx_fifo_data),
+        .full(tx_full), .empty(tx_empty)
+    );
+
+    uart_tx u_tx (
+        .clk(clk), .rst(rst), .tick(tick),
+        .tx_start(tx_start), .tx_data(tx_fifo_data),
+        .uart_txd(uart_txd), .tx_busy(tx_busy)
+    );
+
+    // ---------------- receive path
+    wire [7:0] rx_byte;
+    wire       rx_done;
+    wire       rx_full;
+
+    uart_rx u_rx (
+        .clk(clk), .rst(rst), .tick(tick),
+        .uart_rxd(uart_rxd),
+        .rx_data(rx_byte), .rx_done(rx_done), .frame_err(frame_err)
+    );
+
+    sync_fifo #(.WIDTH(8), .DEPTH(16)) u_rx_fifo (
+        .clk(clk), .rst(rst),
+        .wr_en(rx_done & ~rx_full), .rd_en(rx_rd_en),
+        .wr_data(rx_byte), .rd_data(rx_rd_data),
+        .full(rx_full), .empty(rx_empty)
+    );
+
+    // ---------------- sticky overflow flag (cleared only by reset)
+    always @(posedge clk) begin
+        if (rst)
+            rx_overflow <= 1'b0;
+        else if (rx_done & rx_full)
+            rx_overflow <= 1'b1;
+    end
 endmodule
