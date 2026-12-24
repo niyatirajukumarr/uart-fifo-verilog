@@ -116,9 +116,13 @@ would not catch an MSB-first bug.
 
 ## Resource use
 
-Vivado synthesis, xc7a35tcpg236-1 (Basys3), out-of-context:
+Vivado 2026.2 synthesis of `uart_top`, xc7a35tcpg236-1 (Basys3), out-of-context
+(`sim/run_synth.tcl`). 0 warnings, 0 latches.
 
-| Resource | Used |
-|---|---|
-| Slice LUTs | _todo_ |
-| Slice registers (flip-flops) | _todo_ |
+| Resource | Used | Available | Util |
+|---|---|---|---|
+| Slice LUTs | 78 | 20800 | 0.38 % |
+| of which LUT as logic | 62 | | |
+| of which LUT as distributed RAM (the two FIFOs) | 16 | | |
+| Slice registers (flip-flops) | 77 | 41600 | 0.19 % |
+| Latches | 0 | | |
