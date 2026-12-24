@@ -12,6 +12,9 @@
 *.pb
 xsim.dir/
 webtalk*
+vivado_featurestore.json
+usage_statistics_webtalk.*
+xlicdiag.rpt
 
 # Icarus / GTKWave output
 build/
